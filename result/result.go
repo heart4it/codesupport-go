@@ -240,16 +240,13 @@ func OrElse[T any, E any](r Result[T, E], f func(E) Result[T, E]) Result[T, E] {
 	return f(r.err)
 }
 
-// Flatten collapses Result[Result[T,E],E] -> Result[T,E].
-//
-// Example:
-//
-//	Flatten(Ok[Result[int,string],string](Ok[int,string](3))) // Ok(3)
+// Flatten collapses nested Result values:
+// Result[Result[T, E], E] → Result[T, E]
 func Flatten[T any, E any](r Result[Result[T, E], E]) Result[T, E] {
 	if r.ok {
 		return r.val
 	}
-	return Err[T, E](r.err)
+	return Result[T, E]{ok: false, err: r.err}
 }
 
 // Transpose converts Result[option.Option[T], E] -> option.Option[Result[T,E]].
